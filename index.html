@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Le compte est bon – Cycle 3</title>
+<meta name="claude:search" content="Jeu interactif et coloré « Le compte est bon » pour le cycle 3 (CM1, CM2, 6e). L’élève clique sur deux nombres et une opération pour atteindre le nombre cible entre 100 et 1 000. Cent comptes, minuteur réglable, solution à afficher, confettis à la réussite. Ressemble à Des chiffres et des lettres.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg1:#3b82f6;--bg2:#8b5cf6;--pg:#eef1fa;--card:#ffffff;--tx:#23284a;--mut:#5b6288;--bd:#23284a;--pri:#6c4cf1;--ok:#14a85a;--ko:#e5484d;--acc:#ffb703;--sel:#23284a;--c0:#ff6b6b;--c1:#ff9f1c;--c2:#2ec4b6;--c3:#4d96ff;--c4:#a06cd5;--c5:#f15bb5;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg1:#1e2a5e;--bg2:#3a2270;--pg:#12152a;--card:#252a4d;--tx:#f3f4ff;--mut:#b4b9dd;--bd:#0b0e24;--pri:#9a83ff;--sel:#fff}}
+:root[data-theme="dark"]{--bg1:#1e2a5e;--bg2:#3a2270;--pg:#12152a;--card:#252a4d;--tx:#f3f4ff;--mut:#b4b9dd;--bd:#0b0e24;--pri:#9a83ff;--sel:#fff}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--tx);font-family:Fredoka,ui-rounded,"Trebuchet MS",system-ui,sans-serif;background:var(--pg)}
+main{max-width:900px;margin:0 auto;padding:14px}
+header{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+header .owl{font-size:3rem;animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px) rotate(-4deg)}}
+h1{margin:0;font-size:clamp(1.5rem,5vw,2.3rem)}h1 span{color:var(--pri)}
+.sub{margin:0;color:var(--mut)}
+.card{background:var(--card);border:3px solid var(--bd);border-radius:22px;padding:16px;margin-bottom:14px;box-shadow:0 6px 0 var(--bd)}
+.badge{display:inline-block;background:var(--acc);color:#23284a;border-radius:99px;padding:3px 14px;font-weight:600;border:2px solid #23284a}
+.target-wrap{text-align:center;margin:8px 0}
+.target-wrap small{display:block;color:#e8eaff;font-weight:600}.target-wrap.hide{visibility:hidden}.target-wrap.pop .target{animation:pop .6s}
+.target{display:inline-block;font-size:clamp(2.8rem,12vw,4.6rem);font-weight:700;background:var(--acc);color:#23284a;border:4px solid #23284a;border-radius:24px;padding:0 34px;box-shadow:0 6px 0 #23284a;transform:rotate(-1.5deg)}
+.tiles{display:flex;flex-wrap:nowrap;gap:clamp(4px,1.5vw,12px);justify-content:center;margin:14px 0;min-height:90px}
+.tile{font:inherit;font-size:clamp(1.5rem,7.5vw,3.6rem);font-weight:700;line-height:1.1;color:var(--tx);background:var(--card);flex:1 1 0;min-width:0;max-width:140px;padding:14px 2px;border:3px solid var(--bd);border-radius:20px;box-shadow:0 5px 0 var(--bd);cursor:pointer;transition:transform .12s}
+.tile:hover{transform:translateY(-3px)}
+.tile.sel{outline:5px solid #ffd23f;outline-offset:3px;transform:translateY(-6px) scale(1.06)}
+.tile.new{animation:pop .35s}
+@keyframes pop{0%{transform:scale(.3)}70%{transform:scale(1.2)}}
+.tile.win{background:var(--ok)!important;color:#fff;animation:tada 1s infinite}
+@keyframes tada{50%{transform:scale(1.15) rotate(3deg)}}
+.shake{animation:sh .4s}@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.ops{display:flex;gap:10px;justify-content:center;margin:6px 0}
+.op{font:inherit;font-size:2rem;font-weight:700;width:64px;height:64px;border-radius:50%;background:var(--card);color:var(--tx);border:3px solid var(--bd);box-shadow:0 5px 0 var(--bd);cursor:pointer}
+.op.on{background:var(--pri);color:#fff;transform:translateY(3px);box-shadow:0 2px 0 var(--bd)}
+.msg{min-height:2.6em;text-align:center;font-size:1.15rem;font-weight:600;margin:6px 0}
+.msg.ko{color:var(--ko)}.msg.ok{color:var(--ok);font-size:1.5rem}
+.hist{display:flex;flex-direction:column;gap:4px;align-items:center;font-size:1.2rem;color:var(--mut)}
+.hist div{background:rgba(255,255,255,.2);color:#fff;padding:2px 14px;border-radius:99px}.stage{background:linear-gradient(160deg,var(--bg1),var(--bg2));color:#fff}.stage .msg.ko{color:#ffd6d8}.stage .msg.ok{color:#fff}.stage .hist{color:#fff}.stage #sol{background:rgba(0,0,0,.25)}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}
+.btn{font:inherit;font-weight:600;cursor:pointer;background:var(--card);color:var(--tx);border:3px solid var(--bd);border-radius:14px;padding:8px 14px;box-shadow:0 4px 0 var(--bd)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--bd)}
+.btn.p{background:var(--pri);color:#fff}.btn.y{background:var(--acc);color:#23284a}
+#sol{display:none;margin-top:12px;border:3px dashed var(--ok);border-radius:14px;padding:8px 16px;font-size:1.25rem}
+#sol div{margin:3px 0}
+.time{text-align:center;font-size:clamp(2.6rem,11vw,3.8rem);font-weight:700;font-variant-numeric:tabular-nums}
+.time.end{color:var(--ko);animation:bl .5s infinite alternate}@keyframes bl{to{opacity:.25}}
+input[type=number]{font:inherit;width:70px;padding:6px;border:3px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx)}
+summary{cursor:pointer;font-weight:700;font-size:1.1rem}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:7px;margin-top:10px}
+#grid button{font:inherit;font-weight:600;padding:7px 0;border-radius:10px;border:2px solid var(--bd);background:var(--card);color:var(--tx);cursor:pointer}
+#grid button.cur{background:var(--pri);color:#fff}
+#grid .l1{border-bottom:5px solid #2ec4b6}#grid .l2{border-bottom:5px solid #ffb703}#grid .l3{border-bottom:5px solid #e5484d}
+.conf{position:fixed;top:-30px;font-size:2rem;pointer-events:none;animation:fall linear forwards;z-index:9}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="owl">🦉</div><div><h1>Le compte est <span>bon</span> !</h1><p class="sub">Clique sur un nombre, une opération, puis un autre nombre.</p></div></header>
+
+<div class="card stage">
+  <span class="badge" id="lvl"></span>
+  <div class="tiles" id="tiles"></div>
+  <div class="target-wrap hide" id="tw"><small>Nombre à trouver</small><span class="target" id="target">…</span></div>
+  <div class="ops" id="ops"></div>
+  <div class="msg" id="msg"></div>
+  <div class="hist" id="hist"></div>
+  <div class="row">
+    <button class="btn" onclick="undo()">↩️ Annuler</button>
+    <button class="btn" onclick="reset(true)">🔄 Recommencer</button>
+    <button class="btn y" id="bs" onclick="toggleSol()">💡 Solution</button>
+  </div>
+  <div id="sol"></div>
+  <div class="row">
+    <button class="btn" onclick="go(cur-1)">◀ Précédent</button>
+    <button class="btn p" onclick="go(cur+1)">Suivant ▶</button>
+    <button class="btn" onclick="go(1+Math.floor(Math.random()*100))">🎲 Au hasard</button>
+  </div>
+</div>
+
+<div class="card">
+  <div class="time" id="time">02:00</div>
+  <div class="row">
+    <label>Min <input type="number" id="mm" min="0" max="99" value="2"></label>
+    <label>Sec <input type="number" id="ss" min="0" max="59" value="0"></label>
+    <button class="btn" onclick="setT()">Régler</button>
+    <button class="btn" onclick="preset(60)">1 min</button><button class="btn" onclick="preset(120)">2 min</button><button class="btn" onclick="preset(180)">3 min</button><button class="btn" onclick="preset(300)">5 min</button>
+  </div>
+  <div class="row"><button class="btn p" id="bt" onclick="startPause()">▶ Démarrer</button><button class="btn" onclick="resetT()">↺ Remise à zéro</button></div>
+</div>
+
+<div class="card"><details><summary>📚 Choisir un des 100 comptes</summary>
+  <div id="grid"></div>
+  <p class="sub" style="margin-top:8px">Vert : découverte (1–35) · jaune : entraînement (36–70) · rouge : défi (71–100)</p>
+</details></div>
+</main>
+<script>
+function rng(seed){let s=(seed*2654435761)>>>0;return function(){s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+function simple(a,b){const x=Math.min(a,b),y=Math.max(a,b);if(x*y>1000)return false;return (x<=10&&(y<=11||y%10===0))||(x<=5&&y===12)||x===10||x===2||(x===4&&(y===25||y===75||y===15||y===12));}
+function simpleAS(a,b){const x=Math.min(a,b),y=Math.max(a,b);return (x%5===0&&y%5===0)||(x<=12&&(y%10===0||y<=100));}
+function solve(nums,minSteps){
+  const best={},seen=new Set();
+  function rec(items){
+    const key=items.map(x=>x.v).sort((a,b)=>a-b).join(',');
+    if(seen.has(key))return;seen.add(key);
+    for(let i=0;i<items.length;i++)for(let j=i+1;j<items.length;j++){
+      const a=items[i],b=items[j],rest=items.filter((_,k)=>k!==i&&k!==j),opts=[];
+      if(simpleAS(a.v,b.v))opts.push([a.v+b.v,a.v+' + '+b.v]);
+      if(a.v>1&&b.v>1&&simple(a.v,b.v))opts.push([a.v*b.v,a.v+' × '+b.v]);
+      if(simpleAS(a.v,b.v)){if(a.v>b.v)opts.push([a.v-b.v,a.v+' − '+b.v]);else if(b.v>a.v)opts.push([b.v-a.v,b.v+' − '+a.v]);}
+      if(b.v>1&&a.v%b.v===0&&simple(b.v,a.v/b.v))opts.push([a.v/b.v,a.v+' ÷ '+b.v]);
+      if(a.v>1&&b.v%a.v===0&&simple(a.v,b.v/a.v))opts.push([b.v/a.v,b.v+' ÷ '+a.v]);
+      for(const [v,txt] of opts){
+        if(v<=0||v>1000)continue;
+        const s=a.s.concat(b.s,[txt+' = '+v]);
+        if(v>=100&&v<=1000&&s.length>=minSteps&&(!best[v]||s.length<best[v].length))best[v]=s;
+        if(rest.length)rec(rest.concat([{v,s}]));
+      }
+    }
+  }
+  rec(nums.map(v=>({v,s:[]})));
+  return best;
+}
+const cache={};
+function puzzle(n){
+  if(cache[n])return cache[n];
+  const r=rng(n*97+13),minSteps=n<=35?2:(n<=70?3:4),count=6;
+  for(let t=0;t<400;t++){
+    const set=new Set(),small=[1,2,3,4,5,6,7,8,9,10,11,12],big=[15,20,30,40,50,60,70,75,80,90,100];
+    while(set.size<3)set.add(small[Math.floor(r()*small.length)]);
+    while(set.size<count)set.add(big[Math.floor(r()*big.length)]);
+    const nums=[...set].sort(()=>r()-.5);
+    const best=solve(nums,t>200?minSteps-1:minSteps),keys=Object.keys(best);
+    if(keys.length){const k=keys[Math.floor(r()*keys.length)];return cache[n]={nums,target:+k,steps:best[k],lvl:n<=35?1:n<=70?2:3};}
+  }
+}
+const $=id=>document.getElementById(id);
+let cur=1,showSol=false,tiles=[],steps=[],stack=[],sel=null,op=null,won=false,uid=0,shown=99,locked=false,targetOn=true,tmr=null;
+const OPS=['+','−','×','÷'];
+$('ops').innerHTML=OPS.map(o=>'<button class="op" data-o="'+o+'" onclick="pickOp(\''+o+'\')">'+o+'</button>').join('');
+function msg(t,c){const m=$('msg');m.textContent=t;m.className='msg '+(c||'');}
+function reset(fast){
+  clearTimeout(tmr);$('tw').classList.remove('pop');
+  const p=puzzle(cur);tiles=p.nums.map(v=>({id:uid++,v}));steps=[];stack=[];sel=null;op=null;won=false;
+  if(fast){shown=99;locked=false;targetOn=true;msg('Choisis un premier nombre.');draw();return;}
+  shown=0;locked=true;targetOn=false;msg('Regarde bien les nombres…');draw();
+  const n=tiles.length;
+  function step(){shown++;draw();if(shown<n)tmr=setTimeout(step,900);else tmr=setTimeout(function(){targetOn=true;$('tw').classList.add('pop');locked=false;msg('À toi de jouer ! Choisis un premier nombre.');draw();},1400);}
+  tmr=setTimeout(step,700);
+}
+function draw(){
+  const p=puzzle(cur);
+  $('lvl').textContent='Compte '+cur+'/100 · '+['','Découverte','Entraînement','Défi'][p.lvl];
+  $('target').textContent=p.target;$('tw').classList.toggle('hide',!targetOn);
+  $('tiles').innerHTML=tiles.slice(0,shown).map((t,i)=>'<button class="tile'+(i===sel?' sel':'')+(t.n||(locked&&i===shown-1)?' new':'')+(won&&t.v===p.target?' win':'')+'" onclick="pickTile('+i+')">'+t.v+'</button>').join('');
+  document.querySelectorAll('.op').forEach(b=>b.classList.toggle('on',b.dataset.o===op));
+  $('hist').innerHTML=steps.map(s=>'<div>'+s+'</div>').join('');
+  const sol=$('sol');sol.innerHTML=p.steps.map(s=>'<div>'+s+'</div>').join('');sol.style.display=showSol?'block':'none';
+  $('bs').textContent=showSol?'🙈 Cacher la solution':'💡 Solution';
+  document.querySelectorAll('#grid button').forEach(b=>b.classList.toggle('cur',+b.textContent===cur));
+}
+function bad(t){msg(t,'ko');const e=$('tiles');e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake');}
+function pickOp(o){if(won||locked)return;if(sel===null){msg('Choisis d’abord un nombre.');return;}op=(op===o?null:o);msg(op?'Maintenant, choisis le deuxième nombre.':'Choisis une opération.');draw();}
+function pickTile(i){
+  if(won||locked)return;
+  if(sel===null||op===null){sel=(sel===i?null:i);msg(sel===null?'Choisis un nombre.':'Choisis une opération.');draw();return;}
+  if(i===sel){sel=null;op=null;msg('Choisis un nombre.');draw();return;}
+  const a=tiles[sel].v,b=tiles[i].v;let r;
+  if(op==='+')r=a+b;else if(op==='×')r=a*b;
+  else if(op==='−'){if(a<b){bad('Impossible : on ne peut pas enlever '+b+' à '+a+'.');return;}r=a-b;if(r===0){bad('Ça donne 0 : ce n’est pas utile !');return;}}
+  else{if(b===0||a%b!==0){bad('Impossible : '+a+' n’est pas dans la table de '+b+'.');return;}r=a/b;}
+  stack.push({tiles:tiles.slice(),steps:steps.slice()});
+  steps.push(a+' '+op+' '+b+' = '+r);
+  tiles=tiles.filter((_,k)=>k!==sel&&k!==i).concat([{id:uid++,v:r,n:1}]);
+  sel=null;op=null;
+  if(r===puzzle(cur).target){won=true;msg('🎉 Le compte est bon ! Bravo !','ok');confetti();}else msg('Bien joué ! Continue…');
+  draw();
+}
+function undo(){if(!stack.length)return;const s=stack.pop();tiles=s.tiles;steps=s.steps;sel=null;op=null;won=false;msg('Étape annulée.');draw();}
+function go(n){cur=((n-1+100)%100)+1;showSol=false;reset();}
+function toggleSol(){showSol=!showSol;draw();}
+function confetti(){const e=['🎉','⭐','🎊','✨','🌟'];for(let i=0;i<40;i++){const s=document.createElement('span');s.className='conf';s.textContent=e[i%5];s.style.left=Math.random()*100+'vw';s.style.animationDuration=(2+Math.random()*2)+'s';s.style.animationDelay=Math.random()*.6+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),5000);}}
+(function(){const g=$('grid');for(let i=1;i<=100;i++){const b=document.createElement('button');b.textContent=i;b.className=i<=35?'l1':i<=70?'l2':'l3';b.onclick=()=>go(i);g.appendChild(b);}})();
+
+let total=120,left=120,iv=null;const tEl=$('time');
+function fmt(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
+function show(){tEl.textContent=fmt(left);tEl.classList.remove('end');}
+function stop(){clearInterval(iv);iv=null;$('bt').textContent='▶ Démarrer';}
+function setT(){stop();const m=Math.max(0,+$('mm').value||0),s=Math.min(59,Math.max(0,+$('ss').value||0));total=left=m*60+s;show();}
+function preset(sec){$('mm').value=Math.floor(sec/60);$('ss').value=sec%60;setT();}
+function resetT(){stop();left=total;show();}
+function beep(){try{const c=new (window.AudioContext||window.webkitAudioContext)();[0,.35,.7].forEach(d=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=880;o.connect(g);g.connect(c.destination);g.gain.setValueAtTime(.2,c.currentTime+d);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+d+.3);o.start(c.currentTime+d);o.stop(c.currentTime+d+.3);});}catch(e){}}
+function startPause(){if(iv){stop();return;}if(left<=0)left=total;if(left<=0)return;$('bt').textContent='⏸ Pause';iv=setInterval(()=>{left--;tEl.textContent=fmt(left);if(left<=0){stop();tEl.classList.add('end');beep();}},1000);}
+reset();
+</script>
+</body>
+</html>
